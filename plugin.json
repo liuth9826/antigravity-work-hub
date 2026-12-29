@@ -1,0 +1,12 @@
+{
+  "name": "roadmap-hub",
+  "displayName": "Work Hub",
+  "version": "2.0.0",
+  "description": "Local Antigravity task inbox and cached Roadmap/Markdown hub with zero-quota Sidecar real-time sidebar sync, minimal Plan B intervention prefixes, offline Tailwind previews, and optional OpenAI-compatible AI titling.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Work Hub 查看待我处理的任务和进度",
+    "列出当前有哪些任务在等我拍板或验收",
+    "把所有最新的 Roadmap 同步归档到 ~/roadmaps/"
+  ]
+}

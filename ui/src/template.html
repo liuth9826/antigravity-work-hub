@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Work Hub</title>
+  <style>
+    :root {
+      --bg: var(--color-background-primary, Canvas);
+      --card: var(--color-background-secondary, var(--bg));
+      --subtle: var(--color-background-tertiary, var(--card));
+      --border: var(--color-border-primary, color-mix(in srgb, CanvasText 16%, transparent));
+      --fg: var(--color-text-primary, CanvasText);
+      --muted: var(--color-text-secondary, color-mix(in srgb, var(--fg) 68%, transparent));
+      --accent: var(--color-background-inverse, var(--fg));
+      --accent-fg: var(--color-text-inverse, var(--bg));
+      --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+      --info: var(--color-text-info, var(--muted));
+      --info-bg: var(--color-background-info, color-mix(in srgb, var(--info) 12%, transparent));
+      --info-border: var(--color-border-info, color-mix(in srgb, var(--info) 30%, transparent));
+      --ok: var(--color-text-success, #16a34a);
+      --ok-bg: var(--color-background-success, color-mix(in srgb, var(--ok) 12%, transparent));
+      --ok-border: var(--color-border-success, color-mix(in srgb, var(--ok) 30%, transparent));
+      --warn: var(--color-text-warning, #d97706);
+      --warn-bg: var(--color-background-warning, color-mix(in srgb, var(--warn) 12%, transparent));
+      --warn-border: var(--color-border-warning, color-mix(in srgb, var(--warn) 30%, transparent));
+      --err: var(--color-text-danger, #dc2626);
+      --err-bg: var(--color-background-danger, color-mix(in srgb, var(--err) 12%, transparent));
+      --err-border: var(--color-border-danger, color-mix(in srgb, var(--err) 30%, transparent));
+      --font: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--fg);
+      font-family: var(--font); font-size: 13px; line-height: 1.5;
+      overflow: hidden;
+    }
+    .hidden { display: none !important; }
+    #wh-root { display: flex; flex-direction: column; height: 100vh; width: 100%; overflow: hidden; }
+
+    /* Top Nav */
+    .wh-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .wh-header-left, .wh-header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .wh-brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
+    .wh-logo {
+      width: 24px; height: 24px; border-radius: 7px;
+      background: var(--accent); color: var(--accent-fg);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .wh-nav {
+      display: flex; align-items: center; gap: 2px;
+      padding: 2px; border-radius: 9px;
+      background: var(--subtle); border: 1px solid var(--border);
+    }
+    .wh-nav-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .wh-nav-btn:hover { color: var(--fg); }
+    .wh-nav-btn.active { background: var(--card); color: var(--fg); border-color: var(--border); box-shadow: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent); }
+    .pill-status {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-status.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+    .pill-status.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+    .pill-status.err { color: var(--err); background: var(--err-bg); border-color: var(--err-border); }
+
+    /* Shared Badges & Buttons */
+    .badge {
+      display: inline-flex; align-items: center; font-size: 11px;
+      padding: 1px 6px; border-radius: 999px;
+      background: var(--subtle); color: var(--muted); border: 1px solid var(--border);
+      font-weight: 500; white-space: nowrap;
+    }
+    .badge-err { color: var(--err); background: var(--err-bg); border-color: var(--err-border); }
+    .badge-info, .badge-html, .badge-cat-roadmap, .badge-pin { color: var(--fg); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+    .badge-warn, .badge-md { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+    .badge-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+    .badge-cat-doc { color: var(--info); background: var(--info-bg); border-color: var(--info-border); }
+    .badge-cat-learning { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+
+    .btn {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+    .btn-danger { color: var(--err); border-color: var(--err-border); background: var(--err-bg); }
+    .icon-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 6px; width: 26px; height: 26px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .icon-btn:hover { background: var(--subtle); color: var(--fg); }
+    .icon-btn.tiny { width: 20px; height: 20px; font-size: 12px; }
+    .search-box {
+      padding: 5px 9px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--fg); border-radius: 7px; font-size: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* View 1: Inbox */
+    #view-inbox { flex: 1; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 13px; text-align: left; cursor: pointer; color: var(--fg);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-card:hover { border-color: var(--accent); }
+    .kpi-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .kpi-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-value { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    .inbox-controls {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ctrl-row.sep { padding-top: 8px; border-top: 1px solid var(--border); }
+    .pill-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; white-space: nowrap; max-width: 100%; padding-bottom: 2px; }
+    .filter-pill {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; flex-shrink: 0;
+    }
+    .filter-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .seg-toggle {
+      display: inline-flex; padding: 2px; border-radius: 7px;
+      background: var(--subtle); border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11.5px; padding: 3px 9px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent); font-weight: 500; }
+
+    .batch-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; border-radius: 8px;
+      background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .board-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+    .board-grid.single { grid-template-columns: minmax(0, 680px); }
+    @media (max-width: 1100px) { .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .board-grid { grid-template-columns: 1fr; } }
+    .board-col {
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+    .board-col-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 3px; font-weight: 600; font-size: 12.5px; }
+    .task-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .task-card:hover { border-color: var(--accent); }
+    .task-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .task-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .task-top-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+    .task-title { font-weight: 600; font-size: 12.5px; line-height: 1.35; word-break: break-word; }
+    .task-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .task-snippet {
+      font-size: 11.5px; color: var(--muted); background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 8px; margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .task-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .progress-bar { height: 5px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .progress-fill.done { background: var(--ok); }
+    .doc-chip {
+      font-size: 11px; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      background: var(--accent-soft); color: var(--fg);
+      cursor: pointer; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .empty-box {
+      padding: 22px 12px; text-align: center; color: var(--muted); font-size: 12px;
+      border: 1px dashed var(--border); border-radius: 10px;
+    }
+    .list-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+    .list-scroll { overflow-x: auto; }
+    table.task-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12px; }
+    table.task-table th, table.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    table.task-table th { background: var(--subtle); color: var(--muted); font-weight: 600; }
+    table.task-table tr:hover td { background: var(--subtle); cursor: pointer; }
+
+    /* View 2: Docs Center */
+    #view-docs { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+    #docs-sidebar {
+      width: 280px; min-width: 280px; background: var(--card); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    #view-docs.sidebar-collapsed #docs-sidebar { width: 0; min-width: 0; border-right: none; }
+    .sb-head { padding: 10px 12px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); gap: 6px; }
+    .sb-controls { padding: 9px 11px 7px; display: flex; flex-direction: column; gap: 7px; }
+    .format-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .format-chip { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .format-chip.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--fg); font-weight: 500; }
+    .sb-overview-btn { margin: 0 11px 6px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--subtle); color: var(--fg); font-size: 12px; font-weight: 500; cursor: pointer; text-align: left; }
+    #roadmap-list { flex: 1; overflow-y: auto; padding: 4px 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .rm-item {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid transparent; background: transparent; color: var(--fg); cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .rm-item:hover { background: var(--subtle); }
+    .rm-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .rm-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .rm-item-title { font-weight: 500; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot-saved { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .rm-item-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .rm-time { margin-left: auto; font-size: 11px; color: var(--muted); }
+    .rm-snippet { font-size: 11px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sb-foot { border-top: 1px solid var(--border); padding: 8px 11px; }
+    #btn-dirs-toggle { width: 100%; border: none; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; text-align: left; }
+    #dir-drawer { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+    .dir-row { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+    .dir-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .add-dir-row { display: flex; gap: 4px; }
+    .add-dir-row input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 11px; }
+
+    #docs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
+    #detail-toolbar {
+      padding: 7px 12px; border-bottom: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    #detail-title { font-weight: 600; font-size: 13px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #version-select { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 11.5px; max-width: 260px; }
+    .toolbar-spacer { flex: 1; }
+    .toolbar-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    #history-banner {
+      padding: 5px 12px; background: color-mix(in srgb, var(--warn) 16%, var(--card));
+      border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+
+    /* In-doc search bar */
+    #indoc-search-bar {
+      padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    #indoc-search-input { flex: 1; min-width: 170px; max-width: 340px; }
+    #indoc-tab-chips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+    #docs-body-wrap { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
+    #iframe-pool { flex: 1; position: relative; width: 100%; height: 100%; }
+    #iframe-pool iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: var(--bg); }
+    #md-viewer { flex: 1; overflow-y: auto; padding: 20px 26px; min-width: 0; }
+    #doc-toc-panel { width: 210px; min-width: 210px; border-left: 1px solid var(--border); background: var(--card); overflow-y: auto; padding: 12px; flex-shrink: 0; }
+    @media (max-width: 900px) { #doc-toc-panel { display: none !important; } }
+    .toc-item { display: block; width: 100%; text-align: left; border: none; background: transparent; color: var(--muted); padding: 4px 6px; border-radius: 5px; font-size: 12px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-item:hover { background: var(--subtle); color: var(--fg); }
+    .toc-item.lvl-2 { padding-left: 14px; }
+    .toc-item.lvl-3 { padding-left: 24px; font-size: 11.5px; }
+
+    /* Markdown article */
+    .md-meta-bar { max-width: 900px; margin: 0 auto 12px; padding: 9px 13px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .md-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--muted); }
+    .md-article { max-width: 900px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px 30px; font-size: 14px; line-height: 1.7; }
+    .md-article h1 { font-size: 21px; margin: 0 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .md-article h2 { font-size: 17px; margin: 20px 0 8px; scroll-margin-top: 12px; }
+    .md-article h3 { font-size: 15px; margin: 14px 0 6px; scroll-margin-top: 12px; }
+    .md-article p { margin: 8px 0; }
+    .md-article ul, .md-article ol { padding-left: 22px; margin: 8px 0; }
+    .md-article li.md-task { list-style: none; margin-left: -18px; display: flex; gap: 8px; align-items: baseline; }
+    .md-check { display: inline-flex; width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border); font-size: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
+    .md-check.done { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .md-article code { background: var(--subtle); padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .md-code-block { margin: 12px 0; border: 1px solid var(--border); border-radius: 9px; background: var(--subtle); overflow: hidden; }
+    .md-code-head { display: flex; align-items: center; justify-content: space-between; padding: 5px 11px; border-bottom: 1px solid var(--border); font-size: 11.5px; color: var(--muted); background: var(--card); }
+    .md-code-copy { padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 11px; cursor: pointer; }
+    .md-code-copy:hover { border-color: var(--accent); color: var(--fg); }
+    .md-code-block pre { margin: 0; padding: 11px 13px; overflow-x: auto; }
+    .md-code-block pre code { background: none; padding: 0; }
+    .md-article blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--accent); background: var(--subtle); border-radius: 0 6px 6px 0; color: var(--muted); }
+    .md-table-wrap { overflow-x: auto; margin: 12px 0; }
+    .md-article table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .md-article th, .md-article td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    .md-article th { background: var(--subtle); font-weight: 600; }
+    .md-alert { margin: 12px 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--subtle); }
+    .md-alert-title { font-weight: 600; font-size: 12px; margin-bottom: 3px; }
+    .md-alert-warning { border-left-color: var(--warn); }
+    .md-alert-caution { border-left-color: var(--err); }
+    .md-alert-tip { border-left-color: var(--ok); }
+    mark.wh-hit { background: var(--warn-bg); color: inherit; border-radius: 3px; padding: 0 1px; }
+    mark.wh-hit-active { background: var(--accent); color: var(--accent-fg); border-radius: 3px; padding: 0 2px; outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+
+    /* Docs overview */
+    #overview-pane { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .ov-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+    .ov-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ov-header h1 { margin: 0; font-size: 19px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 13px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .ov-card:hover { border-color: var(--accent); }
+    .ov-card-title { font-weight: 600; font-size: 13.5px; }
+    .ov-card-summary { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ov-section-title { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+    #loading-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 13px; background: color-mix(in srgb, var(--bg) 90%, transparent); z-index: 10;
+    }
+
+    /* Drawer & Modal */
+    .drawer-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 64%, transparent);
+      backdrop-filter: blur(2px);
+      display: flex; justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%; max-width: 480px; height: 100%;
+      background: var(--card); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; box-shadow: -8px 0 30px color-mix(in srgb, var(--fg) 16%, transparent);
+    }
+    .drawer-head { padding: 12px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-foot { padding: 11px 15px; border-top: 1px solid var(--border); background: var(--subtle); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .step-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; padding: 6px 9px; border-radius: 7px; background: var(--subtle); border: 1px solid var(--border); }
+    .step-row.done { color: var(--muted); text-decoration: line-through; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 55;
+      background: color-mix(in srgb, var(--bg) 68%, transparent);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 460px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 13px;
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 18px 48px color-mix(in srgb, var(--fg) 22%, transparent);
+    }
+
+    #toast {
+      position: fixed; bottom: 18px; right: 18px;
+      padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-fg);
+      border: 1px solid var(--border);
+      font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 0.16s ease, transform 0.16s ease; z-index: 99; max-width: 380px;
+    }
+    #toast.show { opacity: 0.96; transform: translateY(0); }
+    #toast[data-kind="ok"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    #toast[data-kind="error"] { background: var(--err-bg); color: var(--err); border-color: var(--err-border); }
+    #toast[data-kind="warn"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  </style>
+</head>
+<body>
+  <div id="wh-root">
+    <!-- Unified Header -->
+    <header class="wh-header">
+      <div class="wh-header-left">
+        <div class="wh-brand">
+          <span class="wh-logo">W</span>
+          <span>Work Hub</span>
+        </div>
+        <nav class="wh-nav">
+          <button id="nav-inbox" type="button" class="wh-nav-btn active">
+            <span>📥 任务收件箱</span>
+            <span id="nav-needs-badge" class="badge badge-err">0</span>
+          </button>
+          <button id="nav-docs" type="button" class="wh-nav-btn">
+            <span>🗺️ Roadmaps &amp; 文档</span>
+            <span id="nav-docs-badge" class="badge">0</span>
+          </button>
+        </nav>
+      </div>
+      <div class="wh-header-right">
+        <button id="pill-sync" type="button" class="pill-status" title="点击刷写或查看同步状态">同步检测中…</button>
+        <button id="pill-deepseek" type="button" class="pill-status" title="点击配置 AI 命名模型（支持任意 OpenAI 兼容网关）">AI 模型检测中…</button>
+      </div>
+    </header>
+
+    <!-- View 1: Task Inbox -->
+    <section id="view-inbox"></section>
+
+    <!-- View 2: Docs Center -->
+    <section id="view-docs" class="hidden">
+      <aside id="docs-sidebar">
+        <div class="sb-head">
+          <span style="font-weight:600;font-size:13px;">文档库 <span id="sidebar-stats" class="muted" style="font-weight:400;font-size:11px;">--</span></span>
+          <div style="display:flex;gap:2px;">
+            <button id="btn-sync" class="icon-btn" title="同步最新 Roadmap 到归档目录">⇩</button>
+            <button id="btn-refresh-docs" class="icon-btn" title="重新扫描">↻</button>
+            <button id="btn-toggle-sidebar" class="icon-btn" title="收起侧栏">‹</button>
+          </div>
+        </div>
+        <div class="sb-controls">
+          <input id="search-input" class="search-box" type="search" placeholder="搜索标题、文件名、正文..." />
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <div class="seg-toggle">
+              <button id="docs-mode-title" type="button" class="seg-btn active">搜标题</button>
+              <button id="docs-mode-full" type="button" class="seg-btn">全文搜正文</button>
+            </div>
+            <span id="docs-search-count" class="muted" style="font-size:11px;"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;" id="category-row">
+            <button class="filter-pill active" data-category="all">全部</button>
+            <button class="filter-pill" data-category="roadmap">Roadmap</button>
+            <button class="filter-pill" data-category="doc">文档</button>
+            <button class="filter-pill" data-category="learning">沉淀</button>
+            <button class="filter-pill" data-category="hidden">隐藏</button>
+          </div>
+          <div class="format-row" id="format-row">
+            <button class="format-chip active" data-format="all">全部格式</button>
+            <button class="format-chip" data-format="html">HTML</button>
+            <button class="format-chip" data-format="md">MD</button>
+            <button class="format-chip" data-format="archived">已归档</button>
+          </div>
+        </div>
+        <button id="btn-overview" class="sb-overview-btn">▦ 全部文档总览</button>
+        <div id="roadmap-list"></div>
+        <div class="sb-foot">
+          <button id="btn-dirs-toggle">⚙ 扫描目录设置</button>
+          <div id="dir-drawer" class="hidden">
+            <div id="dir-list"></div>
+            <div class="add-dir-row">
+              <input id="add-dir-input" type="text" placeholder="添加本地目录路径..." />
+              <button id="btn-add-dir" class="btn">添加</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main id="docs-main">
+        <div id="detail-toolbar" class="hidden">
+          <button id="btn-expand-sidebar" class="icon-btn hidden" title="展开侧栏">›</button>
+          <span id="detail-cat-badge" class="badge">文档</span>
+          <span id="detail-ext-badge" class="badge">HTML</span>
+          <span id="detail-title"></span>
+          <select id="version-select" title="切换历史版本"></select>
+          <span id="doc-perf-badge" class="badge badge-ok hidden"></span>
+          <div class="toolbar-spacer"></div>
+          <div class="toolbar-actions">
+            <button id="btn-open-indoc-search" class="btn" title="Cmd/Ctrl + F">🔍 搜正文</button>
+            <button id="btn-toggle-toc" class="btn hidden">📑 大纲</button>
+            <button id="btn-pin" class="btn">置顶</button>
+            <button id="btn-copy-path" class="btn">复制路径</button>
+            <button id="btn-open-file" class="btn hidden">文件标签</button>
+            <button id="btn-ask-agent" class="btn btn-primary hidden">发给对话更新</button>
+            <button id="btn-hide" class="btn">隐藏</button>
+          </div>
+        </div>
+
+        <div id="history-banner" class="hidden">
+          <span id="history-banner-text"></span>
+          <button id="btn-back-latest" class="btn">切换到最新版</button>
+        </div>
+
+        <div id="indoc-search-bar" class="hidden">
+          <span class="muted" style="font-size:11.5px;">文档内搜索</span>
+          <input id="indoc-search-input" class="search-box" type="search" placeholder="输入关键词（支持跨隐藏 Tab 自动跳转）..." />
+          <span id="indoc-match-count" style="font-size:12px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;">0 / 0</span>
+          <span id="indoc-hidden-pill" class="badge badge-warn hidden"></span>
+          <div id="indoc-tab-chips"></div>
+          <button id="btn-indoc-prev" class="btn" title="上一处">↑</button>
+          <button id="btn-indoc-next" class="btn" title="下一处 (Enter)">↓</button>
+          <button id="btn-indoc-clear" class="btn" title="清除并关闭 (Esc)">×</button>
+        </div>
+
+        <div id="docs-body-wrap">
+          <div id="overview-pane"></div>
+          <div id="iframe-pool" class="hidden"></div>
+          <div id="md-viewer" class="hidden"></div>
+          <aside id="doc-toc-panel" class="hidden">
+            <div class="field-label" style="margin-bottom:6px;">大纲目录 (TOC)</div>
+            <div id="doc-toc-list"></div>
+          </aside>
+          <div id="loading-overlay" class="hidden">正在加载...</div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Slide-over Detail Drawer -->
+  <div id="drawer-overlay" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span id="drawer-bucket-badge" class="badge"></span>
+          <span id="drawer-id-label" class="muted mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        </div>
+        <button id="btn-close-drawer" class="btn">关闭 Esc</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+      <div id="drawer-foot" class="drawer-foot"></div>
+    </div>
+  </div>
+
+  <!-- Batch Retitle Confirm Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="font-weight:700;font-size:14px;">AI 批量优化标题（预览确认）</div>
+      <div id="modal-desc" class="muted" style="font-size:12px;line-height:1.6;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="modal-cancel" class="btn">取消</button>
+        <button id="modal-confirm" class="btn btn-primary">确认开始优化</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom LLM Settings Modal -->
+  <div id="llm-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-weight:700;font-size:14px;">AI 命名模型设置</div>
+        <span class="badge badge-info">OpenAI 兼容</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="field-label" for="llm-base-url">API Base URL</label>
+        <input id="llm-base-url" class="search-box mono" type="text" placeholder="https://api.deepseek.com/v1" />
+        <div id="llm-endpoint-preview" class="muted mono" style="font-size:11px;word-break:break-all;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="field-label" for="llm-model">Model ID</label>
+        <input id="llm-model" class="search-box mono" type="text" placeholder="deepseek-chat" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="field-label" for="llm-thinking-mode">思考模式（标题与 Work Hub 内容生成）</label>
+        <select id="llm-thinking-mode" class="search-box">
+          <option value="auto">跟随模型默认（auto · 推荐）</option>
+          <option value="disabled">关闭思考（disabled · 极速）</option>
+          <option value="high">高思考（high）</option>
+          <option value="max">最大思考（max）</option>
+        </select>
+      </div>
+      <div style="padding:9px 11px;border-radius:8px;background:var(--subtle);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="field-label">API Key（macOS Keychain 或环境变量，不落盘）</span>
+          <span id="llm-key-status" class="badge">未配置</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <code class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;background:var(--bg);padding:4px 7px;border-radius:6px;border:1px solid var(--border);">workhub-ctl config-llm --set-key</code>
+          <button id="llm-copy-key-cmd" type="button" class="btn">复制命令</button>
+        </div>
+        <div class="muted" style="font-size:11px;">Linux/Windows 或自定义环境请设置 <code>WORK_HUB_LLM_API_KEY</code> 或 <code>DEEPSEEK_API_KEY</code>。</div>
+      </div>
+      <div id="llm-test-result" class="hidden" style="padding:8px 11px;border-radius:8px;font-size:11.5px;border:1px solid var(--border);background:var(--subtle);word-break:break-word;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button id="llm-cancel" type="button" class="btn">取消</button>
+        <button id="llm-test" type="button" class="btn">测试连接</button>
+        <button id="llm-save" type="button" class="btn btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <!-- __BUNDLE_SCRIPT__ -->
+</body>
+</html>

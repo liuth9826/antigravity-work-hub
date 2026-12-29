@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+data/
+ui/node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.lock
+.env
+.env.*

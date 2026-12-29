@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+. "$SCRIPT_DIR/_python.sh"
+
+export WORKHUB_REQUIRE_MCP=1
+if ! PYTHON_BIN="$(resolve_workhub_python)"; then
+  echo "roadmap-hub: python3 not found" >&2
+  exit 1
+fi
+
+export PYTHONPATH="$PLUGIN_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON_BIN" "$PLUGIN_ROOT/server.py" "$@"

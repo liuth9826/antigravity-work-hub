@@ -1,0 +1,29 @@
+#!/bin/sh
+# Ultra-fast POSIX entry for Work Hub lifecycle hooks.
+# Short-circuits PreInvocation with invocationNum >= 1 in shell (zero Python startup).
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PAYLOAD="$(cat)"
+
+case "$PAYLOAD" in
+  *'"hookEventName":"PreInvocation"'*|*'"hookEventName": "PreInvocation"'*)
+    case "$PAYLOAD" in
+      *'"invocationNum":0,'*|*'"invocationNum":0}'*|*'"invocationNum": 0,'*|*'"invocationNum": 0}'*)
+        ;;
+      *'"invocationNum":'[1-9]*|*'"invocationNum": '[1-9]*)
+        printf '{}\n'
+        exit 0
+        ;;
+    esac
+    ;;
+esac
+
+. "$SCRIPT_DIR/_python.sh"
+if ! PY_BIN="$(resolve_workhub_python)"; then
+  printf '{}\n'
+  exit 0
+fi
+
+export PYTHONPATH="$PLUGIN_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+printf '%s' "$PAYLOAD" | exec "$PY_BIN" "$PLUGIN_ROOT/workhub/hook_handler.py"

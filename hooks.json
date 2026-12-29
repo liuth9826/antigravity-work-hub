@@ -1,0 +1,50 @@
+{
+  "work-hub-tracker": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./bin/workhub-hook",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./bin/workhub-hook",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "ask_question|request_feedback|RequestFeedback|exit_plan_mode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/workhub-hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "update_steps|ask_question|request_feedback|RequestFeedback|exit_plan_mode|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/workhub-hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./bin/workhub-hook",
+        "timeout": 5
+      }
+    ]
+  }
+}

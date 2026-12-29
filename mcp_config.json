@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hub": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/roadmap-hub-server", "--data-dir", "${PLUGIN_DATA}"]
+    }
+  }
+}

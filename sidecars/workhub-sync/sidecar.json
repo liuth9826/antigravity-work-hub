@@ -1,0 +1,7 @@
+{
+  "display_name": "Work Hub Sidebar Sync",
+  "description": "Local background worker (0 model calls, 0 quota) that watches workhub.db and flushes native sidebar title updates immediately.",
+  "command": "../../bin/workhub-sidecar",
+  "args": [],
+  "restart_policy": "always"
+}
